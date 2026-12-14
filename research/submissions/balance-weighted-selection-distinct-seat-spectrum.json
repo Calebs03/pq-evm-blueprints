@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Balance-weighted selection distinct-seat exact spectrum: min(size, distinct candidates) cap, forced repetition, cyclic-prefix sharpness",
+  "claim": "For pinned ethereum/EthLib@7e6e4b91, Contribution.result classifies the distinct-seat count of computeBalanceWeightedSelection, the balance-weighted draw with replacement shared by the EIP-7732 payload timeliness committee, the sync committee and the proposer draw. (1) Every successful selection, for every preset, fork, state, candidate array, seed, size and shuffle flag, seats at most min(size, distinct candidates) distinct validators. (2) If size exceeds the number of distinct candidates the seated list is never Nodup: a repeated seat is forced for every seed and balance assignment. (3) The cap is sharp: with distinct candidates, every candidate balance at the fork draw cap and DrawFits (both hold at mainnet preset values), every draw accepts, the unshuffled balanceWeightedSearch succeeds and seats exactly the cyclic prefix of the candidates, attaining min(size, distinct candidates) distinct validators. Hence a 512-seat (128 from PQ) payload timeliness committee seats at most as many distinct validators as its slot committees contain, and repeats a member whenever they contain fewer.",
+  "novelty": "Credited and open work on this mechanism is single-seat or single-committee: proposer-selection-exact classifies the size-1 proposer search, the open PTC census (#1766) lists ptcSize, failure modes and prefix behaviour, #1038 forces repeats only inside the next-sync-committee computation, and #1363 caps an aggregation-committee modulus draw, a different mechanism. None states the distinct-seat spectrum of the generic multi-seat balance-weighted selection: an exact min(size, distinct candidates) frontier for all sizes and both shuffle settings, forced repetition exactly past the frontier, and sharpness by an explicit maximal-balance cyclic prefix. The three parts together are an exact frontier classification of selection-with-replacement seat multiplicity, not a census, readout or parameter variant of any credited card.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints credited proposer-selection-exact",
+      "relationship": "Exact draw threshold, first-accept search law and guard precedence for the size-1 proposer draw. This submission is about multi-seat selections: how many distinct validators size seats can hold, when repetition is forced, and sharpness of that cap. A single seat has no distinct-seat spectrum."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open PR #1766 Exact classification of EthLib payload timeliness committee",
+      "relationship": "PTC census: ptcSize, failure modes, draws only candidates, prefix behaviour. It states no distinct-member upper bound, no forced-repetition threshold and no attainability; this result is the generic selection spectrum behind every such committee, with sharpness."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open PR #1038 next sync committee repeats forced",
+      "relationship": "Repeat forcing inside the specific next-sync-committee computation with a first-failure taxonomy. Here the frontier min(size, distinct candidates) and forced repetition hold for the shared computeBalanceWeightedSelection entry at every size, fork and shuffle setting, and the bound is proved sharp."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open PR #1363 aggregation committee draw size = min(cap, distinct)",
+      "relationship": "Aggregation committees use a modulus draw over distinct members, not balance-weighted search with replacement. The min(cap, distinct) shape there is a draw-count cap; here min(size, distinct candidates) caps distinct seated validators of a with-replacement mechanism and comes with forced repetition and a cyclic-prefix witness."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open PR #2072 drawAccepts accept/reject/overflow thresholds",
+      "relationship": "Single-draw acceptance thresholds. This submission lifts acceptance at the draw cap to a seat-multiplicity classification of the whole selection; the draw layer is used only for the sharpness witness."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b91 EthLib.Consensus.Proofs.PayloadTimeliness mem_of_computeBalanceWeightedSelection and balanceWeightedSearch_take",
+      "relationship": "Upstream proves seated validators are candidates and that smaller selections are prefixes of larger ones. Neither bounds the distinct count, forces repetition, or exhibits an attaining selection; those are proved here on top of the membership lemma."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open PR #2465 EthLib balance-weighted selection exact frontier: accepted-draw list iff and first-error/overflow iff",
+      "relationship": "Classifies when balanceWeightedSearch succeeds or errors (accepted-draw list iff, first terminal error/overflow). It says nothing about how many distinct validators a successful selection seats, when repetition is forced, or whether the distinct cap is attained; this submission is that seat-multiplicity spectrum with cyclic-prefix sharpness."
+    }
+  ],
+  "research_direction": "EthLib consensus balance-weighted selection (PTC, sync committee, proposer): exact distinct-seat frontier, forced repetition and sharpness.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched 2026-12-14: research-branch tree listed all 562 research/submissions slugs (no balance-weighted, distinct-seat, seat, duplicate or repeat slug; nearest proposer-selection-exact, exact-weighted-committee-risk, w3d-weighted-sortition, pq-ptc-indexed-vote-accounting read and distinguished); bricks index contains no balanceWeightedSelection entry (PayloadTimeliness imports appear only for PTC upgrade/vote accounting); GitHub search computeBalanceWeightedSelection returned only open #1766 and closed #624/#610, balanceWeightedSelection zero, distinct seat only unrelated hits. EthLib pin 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c and ethlibLint confirmed from the track open-policy.json (policy v7, protocol bf6e9a5)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/balance-weighted-selection-distinct-seat-spectrum.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/balance-weighted-selection-distinct-seat-spectrum.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2D6BDce3D4d0Dd07e9A4680180B24F7eD887116a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Stated the distinct-seat spectrum over the pinned EthLib selection entry with no bundle-defined definitions in the statement, proved the min(size, distinct candidates) cap and forced repetition from the upstream membership lemma, and proved sharpness by induction on empty seats using cap-balance draw acceptance to seat the cyclic candidate prefix."
+  },
+  "limitations": "Sharpness is stated for the unshuffled search with distinct candidates and every candidate balance at the fork draw cap under DrawFits; it does not claim the cap is attained for arbitrary balances or shuffled order, where rejection can only lower the distinct count. The entry-level cap and forced repetition need no balance or shuffle hypothesis. Which intermediate distinct counts occur for a given seed and balance assignment is not classified."
+}
