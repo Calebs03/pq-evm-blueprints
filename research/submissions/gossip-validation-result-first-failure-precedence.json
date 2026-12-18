@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Gossip ValidationResult first-failure precedence: exact accept iff, associativity, ignore/reject gate order",
+  "claim": "For pinned ethereum/EthLib@102cfcdc, Contribution.result classifies the gossip validation outcome algebra ValidationResult with zero wrapper definitions: isAccept holds exactly for accept; a chained andThen accepts exactly when both stages accept; andThen is associative, so regrouping topic gates never changes the first failure; and an ignoreUnless gate before a rejectUnless gate (or the reverse) reports exactly the first failing gate, with its own reason and penalty class. Hence every consensus gossip topic built from these gates has first-failure precedence determined solely by gate order.",
+  "novelty": "Open and closed blueprints work classifies individual gossip topics and their gate order (beacon block, payload bid, light client update, voluntary exit). None states the outcome algebra itself: the accept iff, associativity of andThen, and the ignore/reject first-failure precedence that every topic inherits. This is the parallel sibling rule characterization spotlighted 2026-12-17, over the pinned ValidationResult declarations with no self definitions.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints #2062/#2080 gossip gate-order classifications",
+      "relationship": "Single-topic gate order; no outcome-algebra associativity or accept iff."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints #2024 light-client update validation",
+      "relationship": "One topic using ignoreUnless; no general precedence law."
+    },
+    {
+      "reference": "ethereum/EthLib sync committee update error characterization (open upstream)",
+      "relationship": "Sibling error characterization pattern; different rule, not duplicated here."
+    }
+  ],
+  "research_direction": "EthLib gossip validation outcome algebra: exact first-failure precedence over ValidationResult.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched 2026-12-18: GitHub issues pq-evm-blueprints ValidationResult (3 topic-specific, none algebra), ignoreUnless (1 topic), andThen (0); ethereum/EthLib open PRs checked for overlap (sync committee update errors is the sibling pattern, not this rule). Pinned source EthLib/Networking/Gossip/Validation.lean read at 7e6e4b91 via API."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gossip-validation-result-first-failure-precedence.json",
+    "reproduce": "Local EthLib build unavailable in this workspace (sparse clone, no EthLib/ tree); proof tactic shape verified exit 0 with lean --trust=0 on a core-Lean replica of the pinned definitions (axioms [propext]). Before claiming, compile against pinned EthLib import EthLib.Networking.Gossip.Validation and run pnp check; source contains no import lines."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2D6BDce3D4d0Dd07e9A4680180B24F7eD887116a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement, proof and dedup search prepared locally; not yet compiled against EthLib or claimed."
+  },
+  "limitations": "Not yet compiled against pinned EthLib (local sparse clone lacks the module tree); replica-verified only. Merit risk: outcome algebra may read as helper-level; framed as the parallel sibling rule every gossip topic inherits. Claim only after #2593 decided (cap=1), with live dedup rescan and pnp check."
+}
