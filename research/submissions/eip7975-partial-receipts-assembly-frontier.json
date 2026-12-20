@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7975 partial-receipts assembly frontier: exact three-bound size check and held-iff for incomplete parts",
+  "claim": "For pinned ethereum/EthLib@102cfcdc, Contribution.result classifies partial receipt lists of EIP-7975 (eth/70) with no bundle-defined definitions in the statement. (1) checkPartialReceipts accepts a delivered size list if and only if the delivered count does not exceed the transaction count, every delivered receipt is at most an eighth of the gas limit of its own transaction, and the delivered sizes sum to at most an eighth of the block gas limit; each bound is sharp, equality passing and one byte past failing. (2) A nonempty sequence of incomplete parts, each requested from the first index still missing, folds through receiveReceiptsPart into exactly the concatenation of the parts held in full and in order if and only if the version is at least eth/70, the concatenation is still shorter than the transaction list, and its sizes pass the checks of (1). Any part breaking a condition drops everything held and no later part recovers it, since the bounds only tighten as parts accumulate.",
+  "novelty": "Credited and open work is single-receipt or export-level: the credited EIP-7975 card bounds one frame receipt by an eighth of its gas limit, the open valid-block card shows whole valid blocks pass the size checks, and closed cards classify the check-partial-receipts export entry. None states the acceptance frontier of checkPartialReceipts itself as three sharp bounds, and none iterates receiveReceiptsPart: the exact held-iff for a sequence of incomplete parts, with the drop-everything failure mode and its irreversibility, is the cross-part assembly law proved here. It is a structural property of the partial-list mechanism, not a census, readout, or parameter variant of the single-receipt cards.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints credited eip7975-frame-receipt-fits-gaslimit-div-8 (PR #571)",
+      "relationship": "One frame receipt fits an eighth of its gas limit. This submission classifies the whole partial list: count, per-transaction and total bounds as an exact acceptance iff, plus multi-part assembly; a single receipt has no assembly frontier."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open PR #4088 EthLib valid blocks without frame txs pass EIP-7975 receipt size checks",
+      "relationship": "Sufficiency for whole valid blocks. Here the frontier is exact in both directions for arbitrary delivered size lists, including lists no valid block produces, and extends to sequences of incomplete parts."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #3196 Exact classification of the EthLib EL check-partial-receipts entry export",
+      "relationship": "Export-entry gate classification. This submission proves the internal three-bound acceptance iff of checkPartialReceipts and the receiveReceiptsPart assembly law, neither of which is an export gate."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #2811 Exact classification of the EthLib eth message, access-list and partial-receipts export entries",
+      "relationship": "Joint export-entry classification. No partial-list bound frontier and no multi-part held-iff is stated there."
+    }
+  ],
+  "research_direction": "EIP-7975 partial receipt lists on eth/70: exact size-bound frontier and multi-part assembly law over EthLib checkPartialReceipts and receiveReceiptsPart.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched 2026-12-19: research-branch tree listed 806 research/submissions slugs (partial-receipts and receipts-assembly zero; nearest eip7975-frame-receipt-fits-gaslimit-div-8); GitHub title search checkPartialReceipts, receiveReceiptsPart and ReceiptsProgress zero across open, merged and closed PRs, partial-receipts only the closed export cards #3196 and #2811, 7975 only #4088 open and #571 merged. EthLib pin 102cfcdc per track policy; module EthLib.Execution.Network.Receipts built and the assembled form compiled with lean --trust=0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7975-partial-receipts-assembly-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/eip7975-partial-receipts-assembly-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2D6BDce3D4d0Dd07e9A4680180B24F7eD887116a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Stated the EIP-7975 partial-receipts frontier over the pinned EthLib checkPartialReceipts and receiveReceiptsPart entries with no bundle-defined definitions in the statement, proved the three-bound acceptance iff, and derived the exact held-iff for a sequence of incomplete parts from prefix monotonicity of the bounds."
+  },
+  "limitations": "Only incomplete parts are iterated, each requested from the first index still missing, which is the request pattern EIP-7975 defines for continuing a partial list; the final complete part and its receipts-root match, parts requested from a wrong index, and the 10 MiB message-size condition on the incomplete flag are not classified. Sizes are the delivered encoding sizes, as the pinned check takes them."
+}
