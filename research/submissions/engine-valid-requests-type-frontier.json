@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Engine execution-request gate exact frontier: strictly increasing types, sharp 256 cap, concatenation law",
+  "claim": "For pinned EthLib, Contribution.result classifies the Engine API execution-request gate EthLib.Engine.validRequests with no bundle-defined definitions in the statement. (1) A list of byte strings passes if and only if every element has more than one byte and the first bytes, the EIP-7685 request types, strictly increase along the list. (2) A passing list has at most 256 elements. (3) The cap is sharp: some passing list has exactly 256 elements, one per type byte. (4) Concatenation is exact: a joined list passes if and only if both parts pass and every type of the first part is below every type of the second, so two request lists merge exactly when their type ranges are disjoint and ordered. Parts (2) and (3) bound and attain the size of any request list the gate admits; part (4) is the composition law behind building one list from per-contract outputs.",
+  "novelty": "Open, merged and closed work classifies the engine_newPayload routes and error precedence, the fork shape of the requests parameter (closed #4791), and the accumulation of typed request lists from per-contract outputs (closed #4394); no open, merged or closed PR states the frontier of the validRequests gate itself (live title search for validRequests returns zero, and code search of research/submissions returns zero). The new content is the exact acceptance condition together with the sharp 256 cap on admitted request lists and the exact concatenation law, which together fix how large a request list the Engine gate can admit and when two partial lists can be joined.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #4791 Engine payload requests shape by fork exact: requestsFitFork iff Pectra valid list or pre-Pectra empty",
+      "relationship": "Classifies the fork dichotomy of the requests parameter in getPayload, taking validRequests as a black box from Pectra on. This submission opens that box: the exact type-order condition, the sharp 256 cap and the concatenation law of validRequests itself."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #4394 Exact EIP-7685 request-list accumulation frontier over pinned EthLib",
+      "relationship": "Folding requestList over (type, output) pairs keeps exactly the nonempty outputs in order, each prefixed by its type byte. That is the producer side; this submission is the consumer gate validRequests that such a list must pass, with its cap and join law."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #2442 EthLib typed execution-request lists exact census: fork gates, ascending type bytes, count sum, nonempty",
+      "relationship": "Census of the typed request lists a block collects at each fork. It does not state the Engine gate's acceptance frontier for an arbitrary list, its 256 cap, or when two lists concatenate into a passing one."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #1873 Exact engine newPayload error precedence",
+      "relationship": "First-failure order of the whole newPayload check. The validRequests gate appears there only as one step; its exact frontier, cap and concatenation law are not stated."
+    }
+  ],
+  "research_direction": "Engine API execution-request validation: validRequests exact frontier, sharp type cap, concatenation law.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched 2026-12-23: GitHub PR title search in MuncleUscles/pq-evm-blueprints (open and closed) for validRequests (0), requests type frontier (0), execution requests (closed #4394 accumulation, #2442 census, #1504 encoding), eip-7685 (closed #4394/#4901/#2442), newPayload (open #2643/#4434, closed #1873/#1531); code search validRequests in research/submissions (0). Near neighbours disclosed in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/engine-valid-requests-type-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/engine-valid-requests-type-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2D6BDce3D4d0Dd07e9A4680180B24F7eD887116a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Stated the exact frontier of the pinned EthLib Engine execution-request gate validRequests with no bundle-defined definitions in the statement, and proved the strictly-increasing-types iff, the 256 cap and its sharpness, and the exact concatenation law."
+  },
+  "limitations": "The result classifies the validRequests gate alone: which request types a fork defines, the fork shape of the parameter, and the requests hash are checked elsewhere. The 256 cap counts type bytes, so a fork that defines fewer types admits shorter lists in practice; the sharp witness uses every type byte once with one data byte each."
+}
