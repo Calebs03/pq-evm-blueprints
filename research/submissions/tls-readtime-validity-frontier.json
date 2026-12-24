@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "libp2p TLS certificate time exact frontier: UTCTime pivot, leap boundary, validity interval",
+  "claim": "For pinned EthLib, Contribution.result classifies the libp2p TLS certificate time reader EthLib.Networking.Libp2p.Tls.readTime and readValidity with no bundle-defined definitions in the statement. (1) readTime succeeds if and only if the tag is 0x17 with a two-digit year or 0x18 with a four-digit year, the content length is the year length plus 11, the last byte is 90 (Z), every field reads as a decimal, the year is the RFC 5280 UTCTime pivot value (raw below 50 reads as 2000+raw, otherwise 1900+raw; GeneralizedTime keeps the raw year), the year is positive, and month, day, hour, minute and second lie in their exact ranges with the day bounded by monthDays of that year and month; the returned value is then exactly the Gregorian day count converted to Unix seconds. (2) readValidity succeeds if and only if the value is a two-field 0x30 sequence whose endpoints both read by readTime and are not inverted. Consequences fixed by the frontier: year 0000 is refused, a leap second is refused in both spellings, February 29 is accepted exactly in Gregorian leap years through monthDays, and an inverted validity interval is refused.",
+  "novelty": "Open, merged and closed work on this reader covers the leapYear/monthDays 400-year census (closed #4164), the authenticateCertificate priority order (closed #1751) and the signedKey layer (closed #5083); live title and keyword search on 2026-12-23 returns readValidity=0, UTCTime=0, GeneralizedTime=0 and authenticateCertificate=0, with readTime appearing only in closed #4164, which does not classify readTime itself. The new content is the exact two-sided acceptance frontier of readTime with its returned Unix-seconds value, together with the exact readValidity interval condition, fixing the UTCTime 1950/2049 pivot, the year-0000 and leap-second refusals, and the inverted-interval refusal.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #4164 (leapYear/monthDays 400-year census)",
+      "relationship": "Censuses leapYear and monthDays over a 400-year cycle and is the only readTime keyword hit; it does not state when readTime accepts, the UTCTime pivot, the returned Unix-seconds value, or the readValidity interval condition classified here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #1751 (authenticateCertificate priority order)",
+      "relationship": "Classifies the priority order of the certificate authentication checks that consume the validity interval. This submission stays at the time layer below it: the exact acceptance frontier of readTime and readValidity themselves."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #5083 (signedKey layer)",
+      "relationship": "Concerns the signedKey layer of the libp2p TLS handshake, not the certificate validity times. No overlap with the readTime/readValidity frontier stated here."
+    }
+  ],
+  "research_direction": "libp2p TLS certificate validity times: readTime/readValidity exact frontier, UTCTime pivot, leap boundary.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Live 2026-12-23 GitHub PR search (open+closed, title and keyword) in MuncleUscles/pq-evm-blueprints: readTime=1 hit closed #4164 (leapYear/monthDays census, not readTime itself), readValidity=0, UTCTime=0, GeneralizedTime=0, leapYear=only #4164, authenticateCertificate=0; near neighbours #4164/#1751/#5083 disclosed in prior_art. Rejected this round after dedup: Noise CipherState frontier (closed #2958 is a superset: protocol name, cipherNonce injectivity, MixKey/Split, full encrypt/decrypt error classification and roundtrip; a compiled draft was deleted, checklist 42/45), discv5 Authdata alias (closed #1905 packet classification already covers authdata fit/decode-back/flag iff), and the saturated execution/engine scope (rangePlace closed #3095, difficulty timeFactor #4246, frameDisbursement 16 hits incl. #1229, baseFee/legacyRecovery/fakeExponential/JWT window/searchGas/Bloom iff already in EthLib Proofs). Claim-time live rescan incl. closed titles required."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/tls-readtime-validity-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/tls-readtime-validity-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2D6BDce3D4d0Dd07e9A4680180B24F7eD887116a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Stated the exact frontier of the pinned EthLib libp2p TLS certificate time reader readTime/readValidity with no bundle-defined definitions in the statement, and proved the two-sided acceptance conditions, the UTCTime pivot and Gregorian Unix-seconds value, and the non-inverted validity interval condition."
+  },
+  "limitations": "The result classifies the certificate time layer alone: chain building, signature verification, hostname and expiry policy against a current clock are checked elsewhere. It states acceptance and the returned value for a single Der.Value; how readValidity output is consumed by authenticateCertificate is out of scope."
+}
